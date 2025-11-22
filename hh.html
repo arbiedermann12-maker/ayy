@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda App Preview</title>
+<style>
+  body { margin: 0; font-family: Arial; background: #121212; color: #fff; }
+  .app { display: flex; height: 100vh; }
+  .sidebar { width: 60px; background: #1a1a1a; transition: width 0.3s; display: flex; flex-direction: column; }
+  .sidebar.open { width: 200px; }
+  .sidebar .toggle { padding: 15px; cursor: pointer; color: #9b59b6; }
+  .sidebar .item { padding: 10px; margin:5px 10px; border-radius:8px; cursor:pointer; transition:0.2s; }
+  .sidebar .item.active { background: #9b59b6; }
+  .content { flex: 1; padding: 20px; overflow-y: auto; }
+  .calendar { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .day { background: #1f1f1f; min-height: 100px; padding:5px; border-radius:6px; position:relative; transition:0.2s; }
+  .day:hover { background: #2c2c2c; }
+  .day .number { position:absolute; top:5px; right:5px; font-size:0.8rem; color:#ccc; }
+  .event { margin-top:20px; background:#9b59b6; padding:2px 4px; border-radius:4px; font-size:0.8rem; }
+  .button { margin-top:10px; background:#9b59b6; border:none; padding:6px 12px; color:#fff; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="toggle" onclick="toggleSidebar()">☰</div>
+    <div class="item active" onclick="showPage('Dashboard')">Dashboard</div>
+    <div class="item" onclick="showPage('Calendar')">Calendar</div>
+    <div class="item" onclick="showPage('Tasks')">Tasks</div>
+    <div class="item" onclick="showPage('Notes')">Notes</div>
+    <div class="item" onclick="showPage('Settings')">Settings</div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+let currentPage = 'Dashboard';
+let events = [
+  {date:'2025-11-22', title:'Meeting'},
+  {date:'2025-11-23', title:'Deadline'}
+];
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar .item').forEach(el => el.classList.remove('active'));
+  document.querySelector('.sidebar .item:contains('+page+')')?.classList.add('active');
+  render();
+}
+
+function render() {
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  if(currentPage==='Dashboard') {
+    content.innerHTML='<h2>Dashboard</h2><p>Summary of tasks and events.</p>';
+  } else if(currentPage==='Calendar') {
+    content.innerHTML='<h2>Calendar</h2><div id="calendar" class="calendar"></div><button class="button" onclick="addEvent()">Add Event</button>';
+    renderCalendar();
+  } else if(currentPage==='Tasks') {
+    content.innerHTML='<h2>Tasks</h2>' + events.map(e=>`<div class="event">${e.title} — ${e.date}</div>`).join('');
+  } else if(currentPage==='Notes') {
+    content.innerHTML='<h2>Notes</h2><button class="button" onclick="addNote()">Add Note</button><ul id="notesList"></ul>';
+    notes.forEach(n=>document.getElementById('notesList').innerHTML+=`<li>${n}</li>`);
+  } else if(currentPage==='Settings') {
+    content.innerHTML='<h2>Settings</h2><p>Theme and preferences.</p>';
+  }
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById('calendar');
+  const start = new Date(2025,10,1); // Nov 2025
+  const end = new Date(2025,10,30);
+  for(let d=1; d<=30; d++) {
+    const day = document.createElement('div');
+    day.className='day';
+    day.innerHTML=`<div class="number">${d}</div>`;
+    const dayEvents = events.filter(e=>e.date==='2025-11-'+(d<10?'0'+d:d));
+    dayEvents.forEach(ev=>{
+      const div=document.createElement('div');
+      div.className='event';
+      div.textContent=ev.title;
+      day.appendChild(div);
+    });
+    calendar.appendChild(day);
+  }
+}
+
+function addEvent() {
+  const date=prompt('Enter date YYYY-MM-DD');
+  const title=prompt('Enter event title');
+  if(date&&title) { events.push({date,title}); render(); }
+}
+
+let notes=['First note'];
+function addNote() {
+  const t=prompt('Enter note'); if(t) { notes.push(t); render(); }
+}
+
+render();
+</script>
+
+</body>
+</html>
